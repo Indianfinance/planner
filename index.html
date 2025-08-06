@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Advanced Planner & Journal</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Top App Bar -->
+        <header class="top-app-bar">
+            <div class="app-bar-content">
+                <h1 class="app-title">Planner & Journal</h1>
+                <div class="app-bar-actions">
+                    <button class="icon-button" id="searchBtn" aria-label="Search">
+                        <span class="material-icons-round">search</span>
+                    </button>
+                    <button class="icon-button" id="profileBtn" aria-label="Profile">
+                        <span class="material-icons-round">account_circle</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search Bar (Initially Hidden) -->
+        <div class="search-container hidden" id="searchContainer">
+            <div class="search-input-container">
+                <span class="material-icons-round search-icon">search</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search entries, tasks, habits...">
+                <button class="clear-search" id="clearSearch">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Container -->
+        <main class="content-container">
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view active">
+                <div class="dashboard-header">
+                    <h2 class="headline-medium" id="greetingText">Good Evening</h2>
+                    <p class="body-large date-display" id="dateDisplay">Wednesday, August 6, 2025</p>
+                </div>
+
+                <!-- Quick Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card" data-stat="entries">
+                        <div class="stat-icon">
+                            <span class="material-icons-round">edit</span>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="title-large" id="entriesCount">0</h3>
+                            <p class="body-medium">Entries this week</p>
+                        </div>
+                    </div>
+                    <div class="stat-card" data-stat="mood">
+                        <div class="stat-icon mood-icon">
+                            <span class="material-icons-round">mood</span>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="title-large" id="averageMood">0</h3>
+                            <p class="body-medium">Average mood</p>
+                        </div>
+                    </div>
+                    <div class="stat-card" data-stat="habits">
+                        <div class="stat-icon goal-icon">
+                            <span class="material-icons-round">trending_up</span>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="title-large" id="habitsCompleted">0</h3>
+                            <p class="body-medium">Habits completed</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Schedule -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3 class="title-large section-title">Today's Schedule</h3>
+                        <button class="btn btn--sm btn--secondary" id="addTodayEntry">
+                            <span class="material-icons-round">add</span>
+                            Add Entry
+                        </button>
+                    </div>
+                    <div class="schedule-list" id="todayScheduleList">
+                        <!-- Today's schedule entries will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Habit Tracker -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3 class="title-large section-title">Daily Habits</h3>
+                        <button class="btn btn--sm btn--secondary" id="addHabitBtn">
+                            <span class="material-icons-round">add</span>
+                            Add Habit
+                        </button>
+                    </div>
+                    <div class="habit-grid" id="habitGrid">
+                        <!-- Habits will be populated here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Journal View -->
+            <section id="journal" class="view">
+                <div class="view-header">
+                    <h2 class="headline-medium">Journal Entries</h2>
+                    <div class="view-actions">
+                        <button class="icon-button" id="filterBtn">
+                            <span class="material-icons-round">filter_list</span>
+                        </button>
+                        <button class="btn btn--primary" id="newEntryBtn">
+                            <span class="material-icons-round">add</span>
+                            New Entry
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Options -->
+                <div class="filter-container hidden" id="filterContainer">
+                    <div class="filter-chips">
+                        <button class="filter-chip active" data-filter="all">All</button>
+                        <button class="filter-chip" data-filter="happy">😊 Happy</button>
+                        <button class="filter-chip" data-filter="calm">😌 Calm</button>
+                        <button class="filter-chip" data-filter="excited">🤩 Excited</button>
+                        <button class="filter-chip" data-filter="sad">😢 Sad</button>
+                        <button class="filter-chip" data-filter="angry">😠 Angry</button>
+                    </div>
+                </div>
+
+                <div class="journal-entries" id="journalEntriesList">
+                    <!-- Entries will be populated here -->
+                </div>
+            </section>
+
+            <!-- Calendar View -->
+            <section id="calendar" class="view">
+                <div class="calendar-header">
+                    <div class="calendar-nav">
+                        <button class="icon-button" id="prevMonth">
+                            <span class="material-icons-round">chevron_left</span>
+                        </button>
+                        <h2 class="headline-medium" id="currentMonth">August 2025</h2>
+                        <button class="icon-button" id="nextMonth">
+                            <span class="material-icons-round">chevron_right</span>
+                        </button>
+                    </div>
+                    <div class="calendar-actions">
+                        <button class="btn btn--secondary" id="todayBtn">Today</button>
+                    </div>
+                </div>
+
+                <div class="calendar-container">
+                    <div class="calendar-grid" id="calendarGrid">
+                        <div class="day-header">Sun</div>
+                        <div class="day-header">Mon</div>
+                        <div class="day-header">Tue</div>
+                        <div class="day-header">Wed</div>
+                        <div class="day-header">Thu</div>
+                        <div class="day-header">Fri</div>
+                        <div class="day-header">Sat</div>
+                        <!-- Calendar days will be generated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Selected Date Info -->
+                <div class="selected-date-info hidden" id="selectedDateInfo">
+                    <h3 class="title-large" id="selectedDateTitle">Selected Date</h3>
+                    <div class="date-entries" id="dateEntries">
+                        <!-- Entries for selected date will appear here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Planning View -->
+            <section id="planning" class="view">
+                <div class="view-header">
+                    <h2 class="headline-medium">Goals & Planning</h2>
+                </div>
+
+                <!-- Goals Section -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3 class="title-large section-title">Current Goals</h3>
+                        <button class="btn btn--sm btn--secondary" id="addGoalBtn">
+                            <span class="material-icons-round">add</span>
+                            Add Goal
+                        </button>
+                    </div>
+                    <div class="goals-list" id="goalsList">
+                        <!-- Goals will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Tasks Section -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3 class="title-large section-title">Today's Tasks</h3>
+                        <button class="btn btn--sm btn--secondary" id="addTaskBtn">
+                            <span class="material-icons-round">add</span>
+                            Add Task
+                        </button>
+                    </div>
+                    <div class="tasks-list" id="tasksList">
+                        <!-- Tasks will be populated here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics View -->
+            <section id="analytics" class="view">
+                <div class="view-header">
+                    <h2 class="headline-medium">Analytics</h2>
+                </div>
+
+                <!-- Mood Trend Chart -->
+                <div class="section-card">
+                    <h3 class="title-large section-title">Mood Trends</h3>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="moodChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Writing Statistics -->
+                <div class="section-card">
+                    <h3 class="title-large section-title">Writing Statistics</h3>
+                    <div class="chart-container" style="position: relative; height: 250px;">
+                        <canvas id="writingChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Habit Statistics -->
+                <div class="section-card">
+                    <h3 class="title-large section-title">Habit Completion</h3>
+                    <div class="chart-container" style="position: relative; height: 250px;">
+                        <canvas id="habitChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile View -->
+            <section id="profile" class="view">
+                <div class="view-header">
+                    <h2 class="headline-medium">Profile & Settings</h2>
+                </div>
+
+                <!-- User Stats -->
+                <div class="section-card">
+                    <h3 class="title-large section-title">Your Statistics</h3>
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <span class="stat-value" id="totalEntries">0</span>
+                            <span class="stat-label">Total Entries</span>
+                        </div>
+                        <div class="profile-stat">
+                            <span class="stat-value" id="totalWords">0</span>
+                            <span class="stat-label">Words Written</span>
+                        </div>
+                        <div class="profile-stat">
+                            <span class="stat-value" id="longestStreak">0</span>
+                            <span class="stat-label">Longest Streak</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Management -->
+                <div class="section-card">
+                    <h3 class="title-large section-title">Data Management</h3>
+                    <div class="data-actions">
+                        <button class="btn btn--secondary btn--full-width" id="exportDataBtn">
+                            <span class="material-icons-round">download</span>
+                            Export Data
+                        </button>
+                        <button class="btn btn--secondary btn--full-width" id="importDataBtn">
+                            <span class="material-icons-round">upload</span>
+                            Import Data
+                        </button>
+                        <button class="btn btn--outline btn--full-width" id="clearDataBtn">
+                            <span class="material-icons-round">delete</span>
+                            Clear All Data
+                        </button>
+                    </div>
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-view="dashboard">
+                <span class="material-icons-round">dashboard</span>
+                <span class="nav-label">Dashboard</span>
+            </button>
+            <button class="nav-item" data-view="journal">
+                <span class="material-icons-round">book</span>
+                <span class="nav-label">Journal</span>
+            </button>
+            <button class="nav-item" data-view="calendar">
+                <span class="material-icons-round">calendar_today</span>
+                <span class="nav-label">Calendar</span>
+            </button>
+            <button class="nav-item" data-view="planning">
+                <span class="material-icons-round">assignment</span>
+                <span class="nav-label">Goals</span>
+            </button>
+            <button class="nav-item" data-view="analytics">
+                <span class="material-icons-round">analytics</span>
+                <span class="nav-label">Stats</span>
+            </button>
+        </nav>
+
+        <!-- Floating Action Button -->
+        <button class="fab" id="fab">
+            <span class="material-icons-round">add</span>
+        </button>
+
+        <!-- FAB Menu -->
+        <div class="fab-menu hidden" id="fabMenu">
+            <button class="fab-option" data-action="new-entry">
+                <span class="material-icons-round">edit</span>
+                <span class="fab-label">New Entry</span>
+            </button>
+            <button class="fab-option" data-action="new-task">
+                <span class="material-icons-round">task_alt</span>
+                <span class="fab-label">New Task</span>
+            </button>
+            <button class="fab-option" data-action="new-habit">
+                <span class="material-icons-round">repeat</span>
+                <span class="fab-label">New Habit</span>
+            </button>
+        </div>
+
+        <!-- Entry Modal -->
+        <div class="modal hidden" id="entryModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="title-large" id="entryModalTitle">New Journal Entry</h3>
+                    <button class="icon-button" id="closeEntryModal">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" id="entryTitle" placeholder="Enter entry title">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" id="entryDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mood</label>
+                        <div class="mood-selector">
+                            <button class="mood-btn" data-mood="happy">😊</button>
+                            <button class="mood-btn selected" data-mood="calm">😌</button>
+                            <button class="mood-btn" data-mood="excited">🤩</button>
+                            <button class="mood-btn" data-mood="sad">😢</button>
+                            <button class="mood-btn" data-mood="angry">😠</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Content</label>
+                        <textarea class="form-control" id="entryContent" rows="8" placeholder="What's on your mind?"></textarea>
+                        <div class="word-count-display">
+                            <span id="wordCount">0 words</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--secondary" id="cancelEntry">Cancel</button>
+                    <button class="btn btn--primary" id="saveEntry">Save Entry</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Modal -->
+        <div class="modal hidden" id="taskModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="title-large">New Task</h3>
+                    <button class="icon-button" id="closeTaskModal">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Task Description</label>
+                        <input type="text" class="form-control" id="taskText" placeholder="What needs to be done?">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-control" id="taskPriority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-control" id="taskDueDate">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--secondary" id="cancelTask">Cancel</button>
+                    <button class="btn btn--primary" id="saveTask">Save Task</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Habit Modal -->
+        <div class="modal hidden" id="habitModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="title-large">New Habit</h3>
+                    <button class="icon-button" id="closeHabitModal">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Habit Name</label>
+                        <input type="text" class="form-control" id="habitName" placeholder="What habit do you want to build?">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Icon</label>
+                        <div class="icon-selector">
+                            <button class="icon-option selected" data-icon="water_drop">💧</button>
+                            <button class="icon-option" data-icon="fitness_center">💪</button>
+                            <button class="icon-option" data-icon="menu_book">📚</button>
+                            <button class="icon-option" data-icon="bedtime">😴</button>
+                            <button class="icon-option" data-icon="restaurant">🍎</button>
+                            <button class="icon-option" data-icon="directions_run">🏃</button>
+                            <button class="icon-option" data-icon="self_improvement">🧘</button>
+                            <button class="icon-option" data-icon="music_note">🎵</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--secondary" id="cancelHabit">Cancel</button>
+                    <button class="btn btn--primary" id="saveHabit">Save Habit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Goal Modal -->
+        <div class="modal hidden" id="goalModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="title-large">New Goal</h3>
+                    <button class="icon-button" id="closeGoalModal">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Goal Title</label>
+                        <input type="text" class="form-control" id="goalTitle" placeholder="What do you want to achieve?">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="goalDescription" rows="3" placeholder="Describe your goal..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Target Value</label>
+                        <input type="number" class="form-control" id="goalTarget" placeholder="100" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Deadline</label>
+                        <input type="date" class="form-control" id="goalDeadline">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-control" id="goalCategory">
+                            <option value="personal">Personal</option>
+                            <option value="health">Health</option>
+                            <option value="career">Career</option>
+                            <option value="learning">Learning</option>
+                            <option value="financial">Financial</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--secondary" id="cancelGoal">Cancel</button>
+                    <button class="btn btn--primary" id="saveGoal">Save Goal</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div class="modal hidden" id="confirmModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="title-large" id="confirmTitle">Confirm Action</h3>
+                    <button class="icon-button" id="closeConfirmModal">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="body-medium" id="confirmMessage">Are you sure?</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--secondary" id="confirmCancel">Cancel</button>
+                    <button class="btn btn--primary" id="confirmAction">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Container -->
+        <div id="notificationContainer"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
